@@ -2,6 +2,11 @@ package com.fantamomo.sow.server
 
 import com.fantamomo.sow.server.data.Config
 import com.fantamomo.sow.server.data.config.ConfigException
+import com.fantamomo.sow.server.http.module
+import com.fantamomo.sow.server.managers.DatabaseManager
+import io.ktor.server.application.*
+import io.ktor.server.engine.*
+import io.ktor.server.netty.*
 import kotlinx.coroutines.*
 import org.slf4j.LoggerFactory
 import kotlin.io.path.Path
@@ -13,6 +18,8 @@ object App {
     val scope = CoroutineScope(Dispatchers.Default + SupervisorJob() + CoroutineExceptionHandler { context, throwable ->
         logger.error("Coroutine exception in $context", throwable)
     })
+
+    private lateinit var server: EmbeddedServer<NettyApplicationEngine, NettyApplicationEngine.Configuration>
 
     fun init(args: Array<String>) {
         val report = try {
@@ -50,7 +57,20 @@ object App {
         job.join()
     }
 
-    private suspend fun run(args: Array<String>) {
+    private suspend fun run(args: Array<String>) = coroutineScope {
+        DatabaseManager.init()
 
+        launch(CoroutineName("server")) { startServer() }
+    }
+
+    private suspend fun startServer() = coroutineScope {
+        server = embeddedServer(
+            factory = Netty,
+            port = Config.Server.port(),
+            host = Config.Server.host(),
+            module = Application::module
+        )
+
+        server.startSuspend()
     }
 }
