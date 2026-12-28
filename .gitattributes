@@ -1,0 +1,40 @@
+# Normalize line endings: store text as LF in the repository
+* text=auto eol=lf
+
+# Source & config
+*.kt      text diff=kotlin
+*.kts     text diff=kotlin
+*.swift   text diff=swift
+*.yaml    text
+*.yml     text
+*.xml     text
+*.json    text
+*.md      text diff=markdown
+*.plist   text
+
+# Shell scripts must keep LF, Windows scripts need CRLF
+*.sh      text eol=lf
+kotlin    text eol=lf
+*.bat     text eol=crlf
+*.cmd     text eol=crlf
+
+# Xcode project files
+*.pbxproj         text eol=lf -diff merge=union
+*.xcworkspacedata text eol=lf
+*.xcscheme        text eol=lf
+
+# Binary files
+*.png     binary
+*.jpg     binary
+*.jpeg    binary
+*.gif     binary
+*.ico     binary
+*.pdf     binary
+*.jar     binary
+*.klib    binary
+*.a       binary
+*.dylib   binary
+*.ttf     binary
+*.otf     binary
+*.woff    binary
+*.woff2   binary
