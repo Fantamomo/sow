@@ -1,10 +1,21 @@
 product: jvm/app
 
+mavenPlugins:
+  exposed-maven-plugin.generate-migrations:
+    enabled: true
+    configuration:
+      testContainersImageName: postgres:latest
+      tablesPackage: com.fantamomo.sow.server.db
+      fileDirectory: resources/db/migrations
+
 dependencies:
   - ../shared
   - $ktor.server.core
   - $ktor.server.netty
   - ch.qos.logback:logback-classic:1.6.8
+  - org.jetbrains.exposed:exposed-r2dbc:1.5.0
+  - org.jetbrains.exposed:exposed-kotlin-datetime:1.5.0
+  - org.postgresql:r2dbc-postgresql:1.1.4.RELEASE
 
 settings:
   ktor:
