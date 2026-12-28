@@ -1,23 +1,11 @@
 package com.fantamomo.sow.server
 
-import com.fantamomo.sow.Greeting
-import io.ktor.server.application.Application
-import io.ktor.server.engine.embeddedServer
-import io.ktor.server.netty.Netty
-import io.ktor.server.response.respondText
-import io.ktor.server.routing.get
-import io.ktor.server.routing.routing
+import kotlinx.coroutines.runBlocking
 
-fun main() {
-    val port = System.getenv("PORT")?.toIntOrNull() ?: 8080
-    embeddedServer(Netty, port = port, host = "0.0.0.0", module = Application::module)
-        .start(wait = true)
-}
+fun main(args: Array<String>) {
+    App.init(args)
 
-fun Application.module() {
-    routing {
-        get("/") {
-            call.respondText(Greeting.hello())
-        }
+    runBlocking {
+        App.start(args)
     }
 }
