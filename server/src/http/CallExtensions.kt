@@ -1,32 +1,16 @@
 package com.fantamomo.sow.server.http
 
-import com.fantamomo.sow.server.data.Config
+import com.fantamomo.sow.server.http.plugins.TrustedProxy
 import io.ktor.http.*
 import io.ktor.server.application.*
-import io.ktor.util.*
+import io.ktor.server.plugins.*
 import java.net.InetAddress
 
-internal val TrustedProxyHopsKey = AttributeKey<Int>("TrustedProxyHops")
-
 /**
- * The client's IP address. Behind [Config.Server.trustedProxyHops] proxies it is read from
- * X-Forwarded-For: each proxy appends the address it got the request from, so the entry added by the
- * outermost trusted proxy is the client. Entries before it can be forged by the client and are ignored.
- * IPv6 addresses are shortened to their /64 network.
+ * The client's IP address: the peer of the connection, or behind trusted proxies the address
+ * [TrustedProxy] took from their headers. IPv6 addresses are shortened to their /64 network.
  */
-fun ApplicationCall.clientIp(): String {
-    val hops = application.attributes.getOrNull(TrustedProxyHopsKey) ?: 0
-    val address = if (hops == 0) {
-        request.local.remoteAddress
-    } else {
-        val chain = request.headers.getAll(HttpHeaders.XForwardedFor).orEmpty()
-            .flatMap { it.split(',') }
-            .map { it.trim() }
-            .filter { it.isNotEmpty() }
-        chain.getOrNull(chain.size - hops) ?: request.local.remoteAddress
-    }
-    return normalizeIp(address)
-}
+fun ApplicationCall.clientIp(): String = normalizeIp(request.origin.remoteAddress)
 
 internal fun normalizeIp(address: String): String {
     var host = address.trim().removePrefix("[").substringBefore(']').substringBefore('%')

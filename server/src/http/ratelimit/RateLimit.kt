@@ -2,8 +2,7 @@ package com.fantamomo.sow.server.http.ratelimit
 
 import com.fantamomo.sow.server.data.Config
 import com.fantamomo.sow.server.data.RateLimiter.Inbound
-import com.fantamomo.sow.server.data.config.ConfigAccessException
-import com.fantamomo.sow.server.http.TrustedProxyHopsKey
+import com.fantamomo.sow.server.http.configOr
 import com.fantamomo.sow.server.utils.InboundRateLimiter
 import io.ktor.server.application.*
 import io.ktor.server.plugins.ratelimit.*
@@ -14,11 +13,9 @@ internal val RateLimitEnabledKey = AttributeKey<Boolean>("RateLimitEnabled")
 
 fun Application.installRateLimit(
     enabled: Boolean = configOr(true) { Config.RateLimit.enabled() },
-    trustedProxyHops: Int = configOr(0) { Config.Server.trustedProxyHops() },
     global: InboundRateLimiter? = Inbound.GLOBAL,
     limiters: List<InboundRateLimiter> = Inbound.all,
 ) {
-    attributes.put(TrustedProxyHopsKey, trustedProxyHops)
     attributes.put(RateLimitEnabledKey, enabled)
 
     // Ktor's plugin refuses to start without a limit; failureGuard and clientIp work without it
@@ -56,10 +53,3 @@ fun Route.rateLimited(vararg limiters: InboundRateLimiter, build: Route.() -> Un
     }.apply(build)
 }
 
-// for tests
-private inline fun <T> configOr(default: T, read: () -> T): T =
-    try {
-        read()
-    } catch (_: ConfigAccessException) {
-        default
-    }
