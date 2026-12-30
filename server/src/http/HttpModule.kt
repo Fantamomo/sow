@@ -6,6 +6,7 @@ import io.ktor.server.routing.*
 
 fun Application.module() {
     installRateLimit()
+    installCallId()
 
     routing {
         get("/") {
