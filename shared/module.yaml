@@ -2,6 +2,24 @@ product:
   type: kmp/lib
   platforms: [ jvm, watchosArm64, watchosDeviceArm64, watchosSimulatorArm64 ]
 
+dependencies:
+  - $ktor.client.core: exported
+  - $kotlin.serialization.json
+
+dependencies@jvm:
+  - $ktor.client.okhttp
+
+dependencies@watchos:
+  - $ktor.client.darwin
+
 settings:
+  ktor:
+    enabled: true
+    version: 3.6.2
   kotlin:
     version: 2.5.0
+    serialization: enabled
+
+test-dependencies:
+  - $ktor.client.mock
+  - org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0
