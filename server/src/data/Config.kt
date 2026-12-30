@@ -59,6 +59,18 @@ object Config : ConfigSpec() {
         }
     }
 
+    object Slack : Section("slack") {
+        /**
+         * The app's signing secret (Basic Information > App Credentials). Turns on the HTTP endpoints
+         * under /slack; without it they are off, e.g. when the app uses Socket Mode instead.
+         */
+        val signingSecret = string("signing-secret")
+            .notBlank()
+            .env("SLACK_SIGNING_SECRET")
+            .secret()
+            .nullable()
+    }
+
     object RateLimit : Section("rate-limit") {
         /** Turns every inbound limit off, e.g. for load tests. Outbound limits towards Slack and Apple stay on. */
         val enabled = bool("enabled")

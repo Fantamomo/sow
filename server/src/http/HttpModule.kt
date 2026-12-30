@@ -6,9 +6,8 @@ import com.fantamomo.sow.server.http.plugins.installCallId
 import com.fantamomo.sow.server.http.plugins.installCallLogging
 import com.fantamomo.sow.server.http.plugins.installForwardedHeaders
 import com.fantamomo.sow.server.http.ratelimit.installRateLimit
+import com.fantamomo.sow.server.http.routes.installRoutes
 import io.ktor.server.application.*
-import io.ktor.server.response.*
-import io.ktor.server.routing.*
 
 fun Application.module() {
     installForwardedHeaders()
@@ -17,14 +16,10 @@ fun Application.module() {
     installCallLogging()
     installBodyLimit()
 
-    routing {
-        get("/") {
-            call.respondText("Hello World!")
-        }
-    }
+    installRoutes()
 }
 
-/** Reads a config value, or falls back to [default] when no config is loaded, as in tests. */
+// reads a config value, or falls back to [default] when no config is loaded, as in tests
 internal inline fun <T> configOr(default: T, read: () -> T): T =
     try {
         read()
