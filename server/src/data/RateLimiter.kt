@@ -1,7 +1,7 @@
 package com.fantamomo.sow.server.data
 
 import com.fantamomo.sow.server.App
-import com.fantamomo.sow.server.http.RateLimitKeys
+import com.fantamomo.sow.server.http.ratelimit.RateLimitKeys
 import com.fantamomo.sow.server.utils.*
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.time.Duration

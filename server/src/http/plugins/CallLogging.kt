@@ -1,4 +1,4 @@
-package com.fantamomo.sow.server.http
+package com.fantamomo.sow.server.http.plugins
 
 import io.ktor.server.application.*
 import io.ktor.server.plugins.callid.*
