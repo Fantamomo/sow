@@ -10,6 +10,8 @@ mavenPlugins:
 
 dependencies:
   - ../shared
+
+    # ktor
   - $ktor.server.core
   - $ktor.server.netty
   - $ktor.server.callId
@@ -17,10 +19,20 @@ dependencies:
   - $ktor.server.rateLimit
   - $ktor.server.statusPages
   - $ktor.server.bodyLimit
+  - $ktor.server.contentNegotiation
   - $ktor.client.core
+
+    # json
   - $kotlin.serialization.json
-  - ch.qos.logback:logback-classic:1.6.8
+  - $ktor.serialization.kotlinx.json
+
+    # yaml
   - org.yaml:snakeyaml:2.7
+
+    # logging
+  - ch.qos.logback:logback-classic:1.6.8
+
+    # db/exposed
   - org.jetbrains.exposed:exposed-r2dbc:1.5.0
   - org.jetbrains.exposed:exposed-kotlin-datetime:1.5.0
   - org.postgresql:r2dbc-postgresql:1.1.4.RELEASE
