@@ -1,5 +1,6 @@
 package com.fantamomo.sow.server.http.routes
 
+import com.fantamomo.sow.server.http.plugins.plainErrorResponses
 import com.fantamomo.sow.server.http.ratelimit.RateLimitEnabledKey
 import com.fantamomo.sow.server.http.ratelimit.failureGuard
 import com.fantamomo.sow.server.http.slack.*
@@ -40,12 +41,15 @@ private const val RETRY_REASON_HEADER = "X-Slack-Retry-Reason"
  */
 fun Route.slackRouting(receiver: SlackReceiver) {
     route("/slack") {
-        failureGuard(receiver.badSignatures) {
-            slackSigned(receiver.verifier, receiver.badSignatures) {
-                post("/events") { handleEvent(call, receiver) }
-                post("/commands") { handleCommand(call, receiver) }
-                post("/interactions") { handleInteraction(call, receiver) }
-                post("/options") { handleInteraction(call, receiver) }
+        // Slack reads statuses and its own headers, not our JSON error bodies
+        plainErrorResponses {
+            failureGuard(receiver.badSignatures) {
+                slackSigned(receiver.verifier, receiver.badSignatures) {
+                    post("/events") { handleEvent(call, receiver) }
+                    post("/commands") { handleCommand(call, receiver) }
+                    post("/interactions") { handleInteraction(call, receiver) }
+                    post("/options") { handleInteraction(call, receiver) }
+                }
             }
         }
     }
